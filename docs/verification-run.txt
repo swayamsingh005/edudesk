@@ -1,0 +1,357 @@
+
+=== 1 & 2. Migrations and SQL suites ===
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /home/claude/edudesk
+
+
+Rebuilding edudesk_test from supabase/migrations …
+  applying 0001_foundation.sql
+  applying 0002_core_identity.sql
+  applying 0003_academics.sql
+  applying 0004_attendance_exams.sql
+  applying 0005_fees_finance_admissions.sql
+  applying 0006_platform_website.sql
+  applying 0007_security_helpers.sql
+  applying 0008_policy_helpers.sql
+  applying 0009_rls_policies.sql
+  applying 0010_triggers.sql
+  applying 0011_rpc_onboarding.sql
+  applying 0012_rpc_academics.sql
+  applying 0013_storage_policies.sql
+  applying 0014_fixes.sql
+  applying 0015_archive_unenrols.sql
+database edudesk_test ready
+Seeding Institute A and Institute B through the real RPCs …
+Seeded EDU-0001 (shiksha-classes) and EDU-0002 (pragati-academy)
+
+ ✓ tests/security.spec.ts > 1. Institute A owner cannot read Institute B records > students, attendance, results and fees of B are invisible to A’s owner 27ms
+ ✓ tests/security.spec.ts > 1. Institute A owner cannot read Institute B records > a direct lookup of a known Institute B student id returns nothing 4ms
+ ✓ tests/security.spec.ts > 1. Institute A owner cannot read Institute B records > B’s batch report RPC refuses A’s owner 4ms
+ ✓ tests/security.spec.ts > 2. Institute A owner cannot modify Institute B records > UPDATE on B’s student affects no rows 2ms
+ ✓ tests/security.spec.ts > 2. Institute A owner cannot modify Institute B records > INSERT of a student into B is refused 2ms
+ ✓ tests/security.spec.ts > 2. Institute A owner cannot modify Institute B records > DELETE on B’s batch affects no rows 3ms
+ ✓ tests/security.spec.ts > 2. Institute A owner cannot modify Institute B records > A’s owner cannot change B’s institute branding 2ms
+ ✓ tests/security.spec.ts > 3. Teachers cannot access unassigned batches > a teacher sees no batch of another institute 2ms
+ ✓ tests/security.spec.ts > 3. Teachers cannot access unassigned batches > a teacher with no assignment to a batch cannot read its students 13ms
+ ✓ tests/security.spec.ts > 3. Teachers cannot access unassigned batches > a teacher cannot record attendance for a batch they do not teach 3ms
+ ✓ tests/security.spec.ts > 3. Teachers cannot access unassigned batches > a teacher cannot enter marks for another institute’s paper 2ms
+ ✓ tests/security.spec.ts > 4. Teachers cannot access institute financial records > fee plans, invoices, payments and expenses are all invisible to a teacher 7ms
+ ✓ tests/security.spec.ts > 4. Teachers cannot access institute financial records > a teacher cannot read a salary expense that names them 5ms
+ ✓ tests/security.spec.ts > 4. Teachers cannot access institute financial records > the owner dashboard RPC refuses a teacher 2ms
+ ✓ tests/security.spec.ts > 5. Parents cannot access unrelated students > a parent sees only the child linked to them, not classmates 5ms
+ ✓ tests/security.spec.ts > 5. Parents cannot access unrelated students > a named classmate’s record is not readable 3ms
+ ✓ tests/security.spec.ts > 5. Parents cannot access unrelated students > a classmate’s marks, attendance, remarks and fees are not readable 8ms
+ ✓ tests/security.spec.ts > 5. Parents cannot access unrelated students > a parent of Institute A cannot read any Institute B child 3ms
+ ✓ tests/security.spec.ts > 5. Parents cannot access unrelated students > the per-student report RPC refuses a parent for a child that is not theirs 6ms
+ ✓ tests/security.spec.ts > 6. Parents cannot modify academic records > a parent cannot change their own child’s marks 3ms
+ ✓ tests/security.spec.ts > 6. Parents cannot modify academic records > a parent cannot change attendance 4ms
+ ✓ tests/security.spec.ts > 6. Parents cannot modify academic records > a parent cannot insert a result row 4ms
+ ✓ tests/security.spec.ts > 6. Parents cannot modify academic records > a parent cannot edit their child’s profile or fee invoice 4ms
+ ✓ tests/security.spec.ts > 7. Changing an institute ID in a request does not grant access > an outsider supplying a valid institute id reads nothing 6ms
+ ✓ tests/security.spec.ts > 7. Changing an institute ID in a request does not grant access > an outsider calling an institute-scoped RPC with a real id is refused 3ms
+ ✓ tests/security.spec.ts > 7. Changing an institute ID in a request does not grant access > a teacher cannot widen their own scope by naming another institute id 1ms
+ ✓ tests/security.spec.ts > 7. Changing an institute ID in a request does not grant access > a cross-institute relationship is impossible even with valid ids (composite FK) 2ms
+ ✓ tests/security.spec.ts > 8. Unauthenticated users cannot access private records > anon reads nothing from any private table 13ms
+ ✓ tests/security.spec.ts > 8. Unauthenticated users cannot access private records > anon cannot call privileged RPCs 1ms
+ ✓ tests/security.spec.ts > 8. Unauthenticated users cannot access private records > anon cannot create an institute or an invitation 2ms
+ ✓ tests/security.spec.ts > 9. Expired invitations cannot be reused > an invitation whose expiry has passed is refused and creates no membership 9ms
+ ✓ tests/security.spec.ts > 9. Expired invitations cannot be reused > a token cannot be replayed after a successful acceptance 8ms
+ ✓ tests/security.spec.ts > 9. Expired invitations cannot be reused > a revoked invitation cannot be accepted 16ms
+ ✓ tests/security.spec.ts > 9. Expired invitations cannot be reused > an invitation issued to one address cannot be redeemed by another account 5ms
+ ✓ tests/security.spec.ts > 9. Expired invitations cannot be reused > a guessed or malformed token reveals nothing 1ms
+ ✓ tests/security.spec.ts > 9. Expired invitations cannot be reused > the invitations already accepted in the seed are marked single-use 2ms
+ ✓ tests/security.spec.ts > 10. Revoked memberships lose access > a revoked teacher can no longer read students or record attendance 4ms
+ ✓ tests/security.spec.ts > 10. Revoked memberships lose access > a revoked teacher’s assignments are removed 3ms
+ ✓ tests/security.spec.ts > 10. Revoked memberships lose access > not even an owner can edit a membership row directly 2ms
+ ✓ tests/security.spec.ts > 10. Revoked memberships lose access > a suspended membership loses access just as a revoked one does 4ms
+ ✓ tests/security.spec.ts > 10. Revoked memberships lose access > a revoked parent can no longer read their child 4ms
+ ✓ tests/security.spec.ts > 11. Private files cannot be downloaded by unauthorised users > the storage path policy rejects a foreign institute prefix 1ms
+ ✓ tests/security.spec.ts > 11. Private files cannot be downloaded by unauthorised users > a parent may read only their own child’s document path 2ms
+ ✓ tests/security.spec.ts > 11. Private files cannot be downloaded by unauthorised users > both buckets are private 3ms
+ ✓ tests/security.spec.ts > 12. Reports and exports do not reveal cross-institute information > the owner’s export contains only their own institute 4ms
+ ✓ tests/security.spec.ts > 12. Reports and exports do not reveal cross-institute information > export of another institute is refused outright 1ms
+ ✓ tests/security.spec.ts > 12. Reports and exports do not reveal cross-institute information > the founder overview exposes counts, never institute-identifiable child data 3ms
+ ✓ tests/security.spec.ts > 12. Reports and exports do not reveal cross-institute information > a teacher’s view of attendance never spans institutes 5ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > no user can set the founder flag on their own profile 2ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > a teacher cannot insert an owner membership for themselves 1ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > a teacher cannot promote their own membership by UPDATE 1ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > a teacher cannot grant themselves extra permissions 3ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > an owner cannot grant a teacher an owner-level permission key 1ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > a non-founder cannot create an institute or change institute status 2ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > an owner cannot invite another owner (that is the founder’s act) 1ms
+ ✓ tests/security.spec.ts > 13. Users cannot grant themselves administrative privileges > a parent cannot link themselves to another child 4ms
+ ✓ tests/security.spec.ts > 14. Public websites do not expose private student data > the public view returns only institute-authored content 2ms
+ ✓ tests/security.spec.ts > 14. Public websites do not expose private student data > anon cannot reach students, results or attendance by any route 3ms
+ ✓ tests/security.spec.ts > 14. Public websites do not expose private student data > an unpublished site is not visible publicly 4ms
+ ✓ tests/security.spec.ts > 14. Public websites do not expose private student data > the public enquiry form is the only anon write, and is scoped to a published site 4ms
+ ✓ tests/security.spec.ts > 15. Published ranks and averages do not reveal underlying records > the parent report carries aggregates and the child’s own rows only 7ms
+ ✓ tests/security.spec.ts > 15. Published ranks and averages do not reveal underlying records > a parent cannot call the batch-wide report 2ms
+ ✓ tests/security.spec.ts > 15. Published ranks and averages do not reveal underlying records > the internal ranking engine is not executable by a parent 2ms
+ ✓ tests/security.spec.ts > 15. Published ranks and averages do not reveal underlying records > a batch of one child yields no comparative leak 6ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > a founder with no support grant cannot read students, attendance or results 16ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > a founder sees the business layer it needs 3ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > an owner-granted, time-limited support grant opens exactly its named scope 22ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > a revoked grant grants nothing 9ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > a grant whose expiry has passed grants nothing 9ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > an owner cannot grant support access lasting longer than 14 days 2ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > an owner cannot grant access to another institute 3ms
+ ✓ tests/security.spec.ts > founder access to children’s records is scoped and audited (section 7) > a founder cannot grant themselves support access 2ms
+ ✓ tests/security.spec.ts > audit trail integrity > audit rows cannot be updated or deleted by any user role 6ms
+ ✓ tests/security.spec.ts > audit trail integrity > audit detail never carries a child’s name 2ms
+ ✓ tests/security.spec.ts > audit trail integrity > invitation tokens are never stored in plaintext 3ms
+ ✓ tests/security.spec.ts > subscription lifecycle restricts rather than deletes (section 16) > a suspended institute keeps its data, and the owner can still read and export it 6ms
+ ✓ tests/security.spec.ts > subscription lifecycle restricts rather than deletes (section 16) > an owner of a suspended institute cannot create new records 4ms
+ ✓ tests/security.spec.ts > subscription lifecycle restricts rather than deletes (section 16) > a cancelled institute is not deleted 3ms
+ ✓ tests/rest-api.spec.ts > REST API > owner dashboard queries all succeed and are scoped to one institute 42ms
+ ✓ tests/rest-api.spec.ts > REST API > owner students page queries succeed, including the joins it builds by hand 14ms
+ ✓ tests/rest-api.spec.ts > REST API > owner exam detail page gets its report through the RPC 6ms
+ ✓ tests/rest-api.spec.ts > REST API > teacher queries return only the assigned batch over REST 11ms
+ ✓ tests/rest-api.spec.ts > REST API > teacher attendance submission works over REST with the page’s own payload 97ms
+ ✓ tests/rest-api.spec.ts > REST API > marks entry over REST enforces the paper maximum 14ms
+ ✓ tests/rest-api.spec.ts > REST API > parent dashboard queries return one child and that child’s report 26ms
+ ✓ tests/rest-api.spec.ts > REST API > a parent cannot reach another child through the REST API 9ms
+ ✓ tests/rest-api.spec.ts > REST API > cross-institute requests return nothing over REST 17ms
+ ✓ tests/rest-api.spec.ts > REST API > founder sees business data but no child records over REST 28ms
+ ✓ tests/rest-api.spec.ts > REST API > the anonymous public site reads the two views and nothing else 15ms
+ ✓ tests/rest-api.spec.ts > REST API > the public enquiry form is the only anonymous write 11ms
+ ✓ tests/rest-api.spec.ts > REST API > the internal ranking engine is not exposed over REST 3ms
+ ✓ tests/rest-api.spec.ts > REST API > privileged RPCs refuse an anonymous caller over REST 5ms
+ ✓ tests/e2e-flow.spec.ts > onboarding > founder sees both institutes as active with aggregate business figures only 17ms
+ ✓ tests/e2e-flow.spec.ts > onboarding > owner lands in exactly one authorised workspace 5ms
+ ✓ tests/e2e-flow.spec.ts > onboarding > an invitation is single-use: the owner token cannot be replayed 3ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > teacher sees only their assigned batch and its students 7ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > attendance is stored once per student per class session 5ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > a duplicate attendance session cannot be created for the same date and period 4ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > marks above the paper maximum are rejected 4ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > the marks ceiling also holds against a direct INSERT (trigger, not just RPC) 3ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > teacher cannot finalise results without the exam.publish permission 3ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > a teacher granted exam.publish by the owner may then finalise 10ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > an incomplete examination cannot be published 2ms
+ ✓ tests/e2e-flow.spec.ts > teacher workflow > results of a published examination are frozen until reopened 2ms
+ ✓ tests/e2e-flow.spec.ts > ranking > ranks are dense, so a tie shares a rank without skipping the next 4ms
+ ✓ tests/e2e-flow.spec.ts > ranking > an absent paper counts as zero but still ranks the student 3ms
+ ✓ tests/e2e-flow.spec.ts > ranking > percentages are computed from the paper maximums 4ms
+ ✓ tests/e2e-flow.spec.ts > parent dashboard > parent reads their own child’s published marks, rank and batch aggregates 4ms
+ ✓ tests/e2e-flow.spec.ts > parent dashboard > parent reads their own child’s attendance percentage 3ms
+ ✓ tests/e2e-flow.spec.ts > parent dashboard > parent sees exactly one child and one child’s records 12ms
+ ✓ tests/e2e-flow.spec.ts > parent dashboard > parent sees their child’s fee invoice and receipt 4ms
+ ✓ tests/e2e-flow.spec.ts > parent dashboard > a reopened examination disappears from the parent’s view again 15ms
+ ✓ tests/e2e-flow.spec.ts > parent dashboard > the parent’s report shows only subjects, never a classmate’s row 5ms
+ ✓ tests/e2e-flow.spec.ts > owner dashboard > institute overview reports this institute only 3ms
+ ✓ tests/e2e-flow.spec.ts > owner dashboard > owner can export their own institute data 3ms
+ ✓ tests/e2e-flow.spec.ts > archiving a student > ends their batch enrolment, so they stop blocking examinations 8ms
+ ✓ tests/e2e-flow.spec.ts > archiving a student > a restored student is not silently put back into their old batch 6ms
+
+ Test Files  3 passed (3)
+      Tests  117 passed (117)
+   Start at  10:05:23
+   Duration  2.81s (tests 89%, import 8%, transform 2%, worker 1%)
+
+
+=== 3. REST API ===
+  PostgREST reachable at http://localhost:3101
+
+=== 4. Pages, as every role ===
+Verifying http://localhost:3100 against http://localhost:3200
+
+Public pages (no session)
+  ok   / renders
+  ok   /login renders
+  ok   /privacy renders
+  ok   /site/shiksha-classes renders
+  ok   public site shows institute-authored content
+  ok   public site hides "Aarav Joshi"
+  ok   public site hides "Diya Patil"
+  ok   public site hides "Kabir Rane"
+  ok   public site hides "Meera Shinde"
+  ok   public site does not publish the owner email
+  ok   unknown slug is not found
+
+Private pages are refused without a session
+  ok   /founder redirects to sign-in
+  ok   /founder sends no data
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6 redirects to sign-in
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6 sends no data
+  ok   /teacher/fe82c676-95f1-4e95-843e-d99fa828f6e6 redirects to sign-in
+  ok   /teacher/fe82c676-95f1-4e95-843e-d99fa828f6e6 sends no data
+  ok   /parent/fe82c676-95f1-4e95-843e-d99fa828f6e6 redirects to sign-in
+  ok   /parent/fe82c676-95f1-4e95-843e-d99fa828f6e6 sends no data
+
+Founder
+  ok   overview renders
+  ok   shows monthly recurring revenue
+  ok   shows institute count
+  ok   shows aggregate student count only
+  ok   founder overview hides "Aarav Joshi"
+  ok   founder overview hides "Diya Patil"
+  ok   founder overview hides "Kabir Rane"
+  ok   founder overview hides "Meera Shinde"
+  ok   founder overview hides "Ishaan Nair"
+  ok   founder overview hides "Tara Menon"
+  ok   institutes list renders
+  ok   create-institute form present
+  ok   institute detail renders
+  ok   shows onboarding progress
+  ok   shows payment history
+  ok   institute detail hides "Aarav Joshi"
+  ok   institute detail hides "Diya Patil"
+  ok   institute detail hides "Kabir Rane"
+  ok   institute detail hides "Meera Shinde"
+  ok   /founder/customers renders
+  ok   /founder/finance renders
+  ok   /founder/system renders
+
+Owner of Institute A
+  ok   overview renders
+  ok   shows four students
+  ok   shows fees collected
+  ok   lists the examination
+  ok   students page renders all four
+  ok   shows batch enrolment
+  ok   parent-invite form present
+  ok   teachers page shows the teacher
+  ok   shows the assignment
+  ok   exam detail renders the batch report
+  ok   shows a rank of 1st
+  ok   shows the tie at 2nd
+  ok   shows published state
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/batches renders
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/fees renders
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/finance renders
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/admissions renders
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/website renders
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/settings renders
+
+Owner of A cannot open Institute B
+  ok   /owner/cb97b4dd-4273-48aa-b1ef-1447070b9330 is refused
+  ok   /owner/cb97b4dd-4273-48aa-b1ef-1447070b9330/students is refused
+  ok   /owner/cb97b4dd-4273-48aa-b1ef-1447070b9330/fees is refused
+  ok   B's examination is not rendered inside A's workspace
+
+Teacher of Institute A
+  ok   today page renders
+  ok   lists the assigned batch
+  ok   attendance register renders
+  ok   register lists every student
+  ok   register has a submit button
+  ok   marks page renders
+  ok   marks page offers a draft save
+  ok   student list renders with attendance
+
+Teacher cannot reach finance or another institute
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6 is refused
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6/finance is refused
+  ok   /teacher/cb97b4dd-4273-48aa-b1ef-1447070b9330 is refused
+  ok   /founder is refused
+
+Parent of Institute A
+  ok   children page renders
+  ok   shows the linked child
+  ok   children page hides "Diya Patil"
+  ok   children page hides "Kabir Rane"
+  ok   children page hides "Meera Shinde"
+  ok   child page renders
+  ok   shows attendance percentage
+  ok   shows the published total 80
+  ok   shows the rank as 2nd
+  ok   shows the batch average
+  ok   shows subject-wise marks
+  ok   shows fee receipt
+  ok   child page hides "Diya Patil"
+  ok   child page hides roll "A-002"
+  ok   child page hides "Kabir Rane"
+  ok   child page hides roll "A-003"
+  ok   child page hides "Meera Shinde"
+  ok   child page hides roll "A-004"
+
+Parent cannot open a classmate's page or another role
+  ok   classmate A-002 page is not found
+  ok   classmate A-002 name not leaked
+  ok   classmate A-003 page is not found
+  ok   classmate A-003 name not leaked
+  ok   classmate A-004 page is not found
+  ok   classmate A-004 name not leaked
+  ok   /owner/fe82c676-95f1-4e95-843e-d99fa828f6e6 is refused
+  ok   /teacher/fe82c676-95f1-4e95-843e-d99fa828f6e6 is refused
+  ok   /founder is refused
+  ok   /parent/cb97b4dd-4273-48aa-b1ef-1447070b9330 is refused
+  ok   notices page renders the announcement
+
+Data export
+  ok   owner export succeeds
+  ok   export carries four students
+  ok   export is confined to one institute
+  ok   export of another institute is refused
+  ok   export without a session is refused
+
+110 checks passed, 0 failed
+
+=== 5. The flow, in a browser ===
+Driving http://localhost:3100 in Chrome
+
+Teacher marks attendance through the interface
+  ok   teacher lands in their own workspace
+  ok   register renders one row per enrolled student
+  ok   tapping Absent updates the hidden value the form submits
+  ok   a non-present mark reveals its note field
+  ok   the running tally updates as marks change
+  ok   submitting saves and confirms
+  ok   the confirmation reports the present count
+  ok   no client-side errors on the register
+  ok   the saved absence is shown again after a reload
+  ok   the page says attendance was already taken
+
+Teacher enters marks through the interface
+  ok   marks page renders a box per student
+  ok   a mark above the maximum is flagged in the interface
+  ok   the server refuses a mark above the maximum
+  ok   ticking Absent empties and disables that mark box
+  ok   a draft save is confirmed
+  ok   the draft is not visible to parents yet
+  ok   no client-side errors on marks entry
+  ok   a teacher without permission is not offered Finalise
+
+Owner runs the institute through the interface
+  ok   owner lands in their own workspace
+  ok   adding a student works and is confirmed
+  ok   the new student appears in the list
+  ok   the new student shows their batch, not "Not enrolled"
+  ok   a duplicate roll number is refused in plain language
+  ok   archiving marks the row archived rather than deleting it
+  ok   an archived student can be restored from the same page
+  ok   the restored student is active again
+  ok   the batch report shows a rank of 1st
+  ok   exactly one of Publish or Reopen is offered, never both
+  ok   reopening moves the examination back for correction
+  ok   a reopened examination is no longer shown as published
+  ok   publishing succeeds and the page flips to the published state
+  ok   the page states that parents can now see their own child
+  ok   no client-side errors in the owner dashboard
+
+Parent reads their own child through the interface
+  ok   parent lands in their own workspace
+  ok   parent sees exactly one child
+  ok   the child page opens
+  ok   shows the published rank
+  ok   shows the batch average
+  ok   shows subject-wise marks
+  ok   child page never shows "Diya Patil"
+  ok   child page never shows "Kabir Rane"
+  ok   child page never shows "Meera Shinde"
+  ok   no client-side errors in the parent dashboard
+  ok   a classmate's page is not found
+  ok   a classmate's name is not leaked on the 404
+
+Public enquiry form reaches the owner
+  ok   the institute website loads for an anonymous visitor
+  ok   the enquiry is accepted and confirmed
+  ok   no client-side errors on the public site
+  ok   the enquiry arrives in the owner dashboard
+  ok   it is labelled as coming from the website
+
+50 checks passed, 0 failed
+
+All verification layers that ran reported success.
