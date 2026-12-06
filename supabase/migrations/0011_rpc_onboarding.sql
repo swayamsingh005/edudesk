@@ -22,7 +22,7 @@ language sql
 volatile
 set search_path = public, pg_catalog, pg_temp
 as $$
-  select translate(encode(public.gen_random_bytes(32), 'base64'), '+/=', '-_');
+  select translate(encode(extensions.gen_random_bytes(32), 'base64'), '+/=', '-_');
 $$;
 
 create or replace function app.hash_token(p_token text)
@@ -31,7 +31,7 @@ language sql
 immutable
 set search_path = public, pg_catalog, pg_temp
 as $$
-  select public.digest(p_token, 'sha256');
+  select extensions.digest(p_token, 'sha256');
 $$;
 
 -- =====================================================================

@@ -16,7 +16,11 @@
 -- tests run the production migrations and production policies unchanged.
 -- =====================================================================
 
-create extension if not exists pgcrypto with schema public;
+-- Supabase hosted projects ship pgcrypto pre-installed in `extensions`,
+-- not `public` — match that here so local tests catch schema-qualification
+-- mistakes instead of hiding them (see 0011's gen_random_bytes/digest).
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 create extension if not exists citext with schema public;
 
 -- ---------------------------------------------------------------------
