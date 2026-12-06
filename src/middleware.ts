@@ -60,8 +60,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(signIn);
   }
 
-  // Security headers for every response.
-  response.headers.set('X-Frame-Options', 'DENY');
+  // Security headers for every response. /preview/[instituteId] is the
+  // one deliberate exception: the owner's website-settings page embeds
+  // it in a same-origin iframe to show a live preview of their draft
+  // site, so it gets `frame-ancestors 'self'` instead of a flat DENY.
+  // Everything else keeps the stricter header — there is no other
+  // legitimate reason for any page here to be framed.
+  if (pathname.startsWith('/preview/')) {
+    response.headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+  } else {
+    response.headers.set('X-Frame-Options', 'DENY');
+  }
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');

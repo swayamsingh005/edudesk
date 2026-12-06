@@ -6,6 +6,7 @@ import {
 import { ActionForm, Submit } from '@/components/action-form';
 import { updateWebsiteAction, updateWebsiteSectionAction } from '@/app/actions/owner';
 import { label } from '@/lib/format';
+import { WebsitePreviewPane } from '@/components/website-preview-pane';
 
 export const metadata = { title: 'Website' };
 
@@ -74,7 +75,7 @@ export default async function WebsitePage({
                 href={`/site/${inst.slug}`}
                 className="rounded-[8px] border border-line bg-surface px-3 py-1.5 text-[13.5px] font-medium text-ink hover:bg-canvas"
               >
-                Preview
+                Open public page
               </Link>
             )}
           </>
@@ -89,7 +90,8 @@ export default async function WebsitePage({
         </Notice>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <Panel title="Page content and design">
           <div className="p-5">
             <ActionForm action={updateWebsiteAction}>
@@ -234,6 +236,9 @@ export default async function WebsitePage({
             </Panel>
           ))}
         </div>
+      </div>
+
+        <WebsitePreviewPane instituteId={instituteId} />
       </div>
 
       <p className="mt-4 text-[13px] text-faint">
