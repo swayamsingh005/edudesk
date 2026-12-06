@@ -3,6 +3,11 @@
 --                 permissions, invitations, support access, audit log
 -- =====================================================================
 
+-- citext (case-insensitive text) backs every email/slug/code column in
+-- this schema. Supabase installs extensions outside `public` by default,
+-- so this must be created, not assumed, before anything below uses it.
+create extension if not exists citext with schema public;
+
 -- ---------------------------------------------------------------------
 -- profiles : one row per authenticated human (owner / teacher / parent /
 --            founder). Students are NOT users in V1.
