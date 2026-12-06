@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase/server';
 import { type ActionState, ok, fail, describeError } from '@/lib/action-state';
+import { sendInvitationEmail } from '@/lib/email';
 
 function inviteLink(token: string): string {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
@@ -271,20 +272,34 @@ export async function inviteTeacherAction(
   if (!z.string().email().safeParse(email).success) return fail('Enter a valid email address.');
 
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('create_invitation', {
-    p_institute: instituteId,
-    p_email: email,
-    p_role: 'teacher',
-    p_student_ids: [],
-    p_permissions: canPublish ? ['exam.publish'] : [],
-    p_ttl_days: 7,
-  });
+  const [{ data, error }, { data: institute }] = await Promise.all([
+    supabase.rpc('create_invitation', {
+      p_institute: instituteId,
+      p_email: email,
+      p_role: 'teacher',
+      p_student_ids: [],
+      p_permissions: canPublish ? ['exam.publish'] : [],
+      p_ttl_days: 7,
+    }),
+    supabase.from('institutes').select('name').eq('id', instituteId).maybeSingle(),
+  ]);
   if (error) return fail(describeError(error));
 
   revalidatePath(`/owner/${instituteId}/teachers`);
+  const link = inviteLink((data as { token: string }).token);
+  const sent = await sendInvitationEmail({
+    to: email,
+    role: 'teacher',
+    instituteName: (institute as { name: string } | null)?.name ?? null,
+    link,
+    expiresInDays: 7,
+  });
+
   return ok(
-    'Teacher invitation created. Send them this single-use link — it expires in 7 days.',
-    inviteLink((data as { token: string }).token),
+    sent.ok
+      ? `Teacher invitation emailed to ${email}. It expires in 7 days.`
+      : 'Teacher invitation created, but the email could not be sent — share this link yourself. It expires in 7 days.',
+    link,
   );
 }
 
@@ -348,20 +363,35 @@ export async function inviteParentAction(
   if (studentIds.length === 0) return fail('Choose at least one child to link.');
 
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('create_invitation', {
-    p_institute: instituteId,
-    p_email: email,
-    p_role: 'parent',
-    p_student_ids: studentIds,
-    p_permissions: [],
-    p_ttl_days: 7,
-  });
+  const [{ data, error }, { data: institute }] = await Promise.all([
+    supabase.rpc('create_invitation', {
+      p_institute: instituteId,
+      p_email: email,
+      p_role: 'parent',
+      p_student_ids: studentIds,
+      p_permissions: [],
+      p_ttl_days: 7,
+    }),
+    supabase.from('institutes').select('name').eq('id', instituteId).maybeSingle(),
+  ]);
   if (error) return fail(describeError(error));
 
   revalidatePath(`/owner/${instituteId}/students`);
+  const link = inviteLink((data as { token: string }).token);
+  const childLabel = studentIds.length === 1 ? 'one child' : `${studentIds.length} children`;
+  const sent = await sendInvitationEmail({
+    to: email,
+    role: 'parent',
+    instituteName: (institute as { name: string } | null)?.name ?? null,
+    link,
+    expiresInDays: 7,
+  });
+
   return ok(
-    `Parent invitation created for ${studentIds.length === 1 ? 'one child' : `${studentIds.length} children`}. Send this single-use link.`,
-    inviteLink((data as { token: string }).token),
+    sent.ok
+      ? `Parent invitation for ${childLabel} emailed to ${email}.`
+      : `Parent invitation created for ${childLabel}, but the email could not be sent — share this link yourself.`,
+    link,
   );
 }
 

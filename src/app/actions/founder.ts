@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase/server';
 import { type ActionState, ok, fail, describeError } from '@/lib/action-state';
+import { sendInvitationEmail } from '@/lib/email';
 
 /** The invitation link the founder sends the new institute owner. */
 function inviteLink(token: string): string {
@@ -64,11 +65,20 @@ export async function createInstituteAction(
   const result = data as { code: string; invitation_token: string };
   revalidatePath('/founder');
 
-  // EduDesk does not send email in V1 (no paid service). The founder
-  // copies this link to the owner over WhatsApp or email.
+  const link = inviteLink(result.invitation_token);
+  const sent = await sendInvitationEmail({
+    to: parsed.data.owner_email,
+    role: 'owner',
+    instituteName: parsed.data.name,
+    link,
+    expiresInDays: 14,
+  });
+
   return ok(
-    `${parsed.data.name} created as ${result.code}. Send the owner this single-use link — it expires in 14 days.`,
-    inviteLink(result.invitation_token),
+    sent.ok
+      ? `${parsed.data.name} created as ${result.code}. An invitation email was sent to ${parsed.data.owner_email}.`
+      : `${parsed.data.name} created as ${result.code}. The invitation email could not be sent — send the owner this link yourself; it expires in 14 days.`,
+    link,
   );
 }
 
@@ -82,20 +92,34 @@ export async function inviteOwnerAction(
   if (!z.string().email().safeParse(email).success) return fail('Enter a valid email address.');
 
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc('create_invitation', {
-    p_institute: instituteId,
-    p_email: email,
-    p_role: 'owner',
-    p_student_ids: [],
-    p_permissions: [],
-    p_ttl_days: 14,
-  });
+  const [{ data, error }, { data: institute }] = await Promise.all([
+    supabase.rpc('create_invitation', {
+      p_institute: instituteId,
+      p_email: email,
+      p_role: 'owner',
+      p_student_ids: [],
+      p_permissions: [],
+      p_ttl_days: 14,
+    }),
+    supabase.from('institutes').select('name').eq('id', instituteId).maybeSingle(),
+  ]);
   if (error) return fail(describeError(error));
 
   revalidatePath(`/founder/institutes/${instituteId}`);
+  const link = inviteLink((data as { token: string }).token);
+  const sent = await sendInvitationEmail({
+    to: email,
+    role: 'owner',
+    instituteName: (institute as { name: string } | null)?.name ?? null,
+    link,
+    expiresInDays: 14,
+  });
+
   return ok(
-    'Owner invitation reissued. Any earlier link for this address no longer works.',
-    inviteLink((data as { token: string }).token),
+    sent.ok
+      ? `Owner invitation reissued and emailed to ${email}. Any earlier link for this address no longer works.`
+      : 'Owner invitation reissued, but the email could not be sent — share this link yourself. Any earlier link for this address no longer works.',
+    link,
   );
 }
 
