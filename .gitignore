@@ -45,3 +45,4 @@ next-env.d.ts
 .env.local
 .env*.local
 tests/fixtures/seed.json
+supabase/.temp/
