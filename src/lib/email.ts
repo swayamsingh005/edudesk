@@ -16,10 +16,12 @@
 const RESEND_API = 'https://api.resend.com/emails';
 
 // Resend's own shared test sender — works immediately, no domain setup
-// or verification needed. Swap for a verified address on your own
-// domain later (no code change: just change this one constant, or read
-// it from an env var once you have a domain).
-const FROM = 'EduDesk <onboarding@resend.dev>';
+// or verification needed, but Resend restricts it to only deliver to
+// the Resend account's own email address. Once a domain is verified in
+// Resend, set EMAIL_FROM (e.g. "EduDesk <noreply@yourdomain.com>") and
+// every invitation goes out from that address instead, to any
+// recipient. No code change needed for that switch.
+const FROM = process.env.EMAIL_FROM || 'EduDesk <onboarding@resend.dev>';
 
 export interface InvitationEmailInput {
   to: string;
